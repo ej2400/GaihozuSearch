@@ -87,7 +87,11 @@ const refresh = async () => {
   }
 };
 
-ui.loadMore.addEventListener("click", async () => {
+// 続きを読み込む（ボタンを押したとき、またはボタンが画面に近づいたとき）
+let loadingMore = false;
+const loadMore = async () => {
+  if (loadingMore || ui.loadMore.hidden || state.loaded >= state.total) return;
+  loadingMore = true;
   ui.loadMore.loading = true;
   try {
     await loadPage(state.token);
@@ -96,8 +100,25 @@ ui.loadMore.addEventListener("click", async () => {
     toast(t.loadError, "danger");
   } finally {
     ui.loadMore.loading = false;
+    loadingMore = false;
   }
-});
+  // 画面が大きく、読み込んだ後もボタンが近くに見えている場合は続けて読み込む
+  requestAnimationFrame(() => {
+    if (nearBottom()) loadMore();
+  });
+};
+ui.loadMore.addEventListener("click", loadMore);
+
+// 無限スクロール：「さらに読み込む」ボタンが表示範囲の下 600px 以内に来たら自動で読み込む
+// （一覧はページではなく <main> の中でスクロールするので、そこを基準にする）
+const scroller = ui.loadMore.closest(".list-main");
+const PREFETCH_PX = 600;
+const nearBottom = () =>
+  !ui.loadMore.hidden && ui.loadMore.getBoundingClientRect().top < scroller.getBoundingClientRect().bottom + PREFETCH_PX;
+new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && loadMore(), {
+  root: scroller,
+  rootMargin: `0px 0px ${PREFETCH_PX}px 0px`,
+}).observe(ui.loadMore);
 
 let keywordTimer;
 ui.keyword.addEventListener("calciteInputTextInput", () => {

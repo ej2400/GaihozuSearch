@@ -104,9 +104,10 @@ export const countSheets = async ({ where, geometry = null }) => {
 };
 
 /** フィールドの値ごとの件数 Map(value → count) */
-export const countBy = async (field, where) => {
+export const countBy = async (field, where, geometry = null) => {
   const query = layer.createQuery();
   query.where = where;
+  if (geometry) query.geometry = geometry;
   query.groupByFieldsForStatistics = [field];
   query.outStatistics = [{ statisticType: "count", onStatisticField: "OBJECTID", outStatisticFieldName: "n" }];
   query.returnGeometry = false;

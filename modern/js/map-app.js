@@ -79,7 +79,11 @@ await loadLayerInfo();
 
 // 検索条件を先に作り、その初期条件で地図を開く。
 // 縮尺の初期値は Experience Builder 版と同じ区分 1〜5（1:1,000,000 以上・不明は選べば表示）
-const filters = await createFilters(ui.filters, (where) => applyWhere(where), { defaultScales: CONFIG.mapDefaultScales });
+const filters = await createFilters(ui.filters, (where) => applyWhere(where), {
+  defaultScales: CONFIG.mapDefaultScales,
+  // 縮尺ごとの件数・年のグラフを「表示範囲 / 全体」で出す（地図の準備前は全体のみ）
+  viewGeometry: () => (ui.map.ready ? ui.map.extent : null),
+});
 ui.filters.removeAttribute("aria-busy");
 state.where = filters.where();
 renderActiveFilters(ui.activeFilters, filters);
@@ -325,10 +329,13 @@ const refreshList = async () => {
 
 ui.loadMore.addEventListener("click", () => loadPage(state.token).catch(console.error));
 
-// 地図の移動が止まったら、表示範囲の一覧を更新
+// 地図の移動が止まったら、表示範囲の一覧と、縮尺ごとの件数・年のグラフを更新
 reactiveUtils.when(
   () => ui.map.stationary && ui.map.extent,
-  () => refreshList(),
+  () => {
+    refreshList();
+    filters.refreshStats();
+  },
 );
 
 // ---------------------------------------------------------------------------
@@ -345,3 +352,4 @@ const applyWhere = (where) => {
 // スマートフォンでは最初に結果パネルを閉じておく（地図を広く見せる）
 if (isPhone()) shell.closePanelsOnPhone();
 refreshList();
+filters.refreshStats();

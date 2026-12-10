@@ -66,9 +66,11 @@ const joinWhere = (parts) => (parts.length ? parts.join(" AND ") : "1=1");
 /**
  * @param {HTMLElement} container 条件パネルを描画する要素
  * @param {(where: string) => void} onChange
- * @param {{ defaultScales?: number[] }} [options] 縮尺の初期選択（「条件をクリア」でもこの状態に戻る）。空ならすべて
+ * @param {{ defaultScales?: number[], viewGeometry?: () => object }} [options]
+ *   defaultScales: 縮尺の初期選択（「条件をクリア」でもこの状態に戻る）。空ならすべて
+ *   viewGeometry: 地図の表示範囲を返す関数。渡すと件数とグラフを「表示範囲 / 全体」で表示する
  */
-export const createFilters = async (container, onChange, { defaultScales = [] } = {}) => {
+export const createFilters = async (container, onChange, { defaultScales = [], viewGeometry = null } = {}) => {
   const regionPairs = await loadRegionPairs();
 
   // ---- 画像の有無 ----
@@ -144,7 +146,15 @@ export const createFilters = async (container, onChange, { defaultScales = [] } 
   scaleBlock.append(selectAllScales);
 
   const yearWrap = create("div", { className: "year-chart" });
-  yearWrap.append(histogram, slider);
+  // 地図ページだけ、濃い棒と薄い棒の意味を示す
+  const histogramLegend = create("div", { className: "histogram-legend" });
+  if (viewGeometry) {
+    histogramLegend.append(
+      create("span", { className: "swatch value" }), t.legendInView,
+      create("span", { className: "swatch total" }), t.legendTotal,
+    );
+  } else histogramLegend.hidden = true;
+  yearWrap.append(histogram, histogramLegend, slider);
 
   container.replaceChildren(
     block(t.image, imageLabel),
@@ -191,51 +201,77 @@ export const createFilters = async (container, onChange, { defaultScales = [] } 
   const where = () => joinWhere(Object.values(clauses()));
   const whereWithout = (key) => joinWhere(Object.entries(clauses()).filter(([k]) => k !== key).map(([, v]) => v));
 
-  // ---- 縮尺ごとの件数・年の分布（ほかの条件に合わせて更新） ----
+  // ---- 縮尺ごとの件数・年の分布 ----
+  // viewGeometry があるとき（地図ページ）は「表示範囲の件数 / 全体の件数」を出す。
+  // 全体の件数は条件が変わったときだけ数え直し、地図を動かしたときは表示範囲の分だけ問い合わせる。
+  const totalsCache = new Map();
+  const countWithCache = async (field, where) => {
+    const key = `${field}|${where}`;
+    if (!totalsCache.has(key)) totalsCache.set(key, countBy(field, where).catch((e) => (totalsCache.delete(key), Promise.reject(e))));
+    return totalsCache.get(key);
+  };
+  const fmt = (n) => (n ?? 0).toLocaleString();
+
   let statsToken = 0;
   const refreshStats = async () => {
     const token = ++statsToken;
     const field = yearType.value;
+    const geometry = viewGeometry?.() ?? null;
     try {
-      const [scaleCounts, yearCounts] = await Promise.all([
-        countBy("scale_group", whereWithout("scale")),
-        countBy(field, whereWithout("year")),
+      const [scaleTotals, yearTotals, scaleInView, yearInView] = await Promise.all([
+        countWithCache("scale_group", whereWithout("scale")),
+        countWithCache(field, whereWithout("year")),
+        geometry ? countBy("scale_group", whereWithout("scale"), geometry) : null,
+        geometry ? countBy(field, whereWithout("year"), geometry) : null,
       ]);
       if (token !== statsToken) return;
       for (const [code, { button, count }] of scaleButtons) {
-        const n = scaleCounts.get(code) ?? 0;
-        count.textContent = n.toLocaleString();
-        button.classList.toggle("is-empty", n === 0);
+        const total = scaleTotals.get(code) ?? 0;
+        const inView = scaleInView ? (scaleInView.get(code) ?? 0) : null;
+        count.textContent = inView === null ? fmt(total) : `${fmt(inView)} / ${fmt(total)}`;
+        count.title = inView === null ? "" : t.inViewOfTotal;
+        button.classList.toggle("is-empty", (inView ?? total) === 0);
       }
-      drawHistogram(yearCounts);
-      const unknown = yearCounts.get(CONFIG.unknownYear) ?? 0;
-      unknownCount.textContent = `（${unknown.toLocaleString()}）`;
+      drawHistogram(yearTotals, yearInView);
+      const unknownTotal = yearTotals.get(CONFIG.unknownYear) ?? 0;
+      const unknownInView = yearInView ? (yearInView.get(CONFIG.unknownYear) ?? 0) : null;
+      unknownCount.textContent = unknownInView === null ? `（${fmt(unknownTotal)}）` : `（${fmt(unknownInView)} / ${fmt(unknownTotal)}）`;
     } catch (error) {
       console.error(error);
     }
   };
 
-  let lastYearCounts = new Map();
-  const drawHistogram = (yearCounts = lastYearCounts) => {
-    lastYearCounts = yearCounts;
+  let lastCounts = { totals: new Map(), inView: null };
+  /** 全体の件数を薄い棒、表示範囲の件数を濃い棒で重ねる（地図ページ以外は全体のみ） */
+  const drawHistogram = (totals = lastCounts.totals, inView = lastCounts.inView) => {
+    lastCounts = { totals, inView };
     const span = bounds.max - bounds.min + 1;
-    const values = [...yearCounts.entries()].filter(([y]) => y !== CONFIG.unknownYear && y >= bounds.min && y <= bounds.max);
-    const max = Math.max(1, ...values.map(([, n]) => n));
+    const inBounds = (y) => y !== CONFIG.unknownYear && y >= bounds.min && y <= bounds.max;
+    const totalValues = [...totals.entries()].filter(([y]) => inBounds(y));
+    const max = Math.max(1, ...totalValues.map(([, n]) => n));
     const from = Number(slider.minValue);
     const to = Number(slider.maxValue);
     const w = 100 / span;
-    histogram.replaceChildren(
-      ...values.map(([year, n]) => {
-        // 少ない年も見えるよう平方根で高さを決める
-        const h = Math.max(1.5, (Math.sqrt(n) / Math.sqrt(max)) * 40);
-        const rect = svg("rect", { x: (year - bounds.min) * w, y: 40 - h, width: Math.max(w * 0.85, 0.4), height: h });
-        rect.classList.toggle("in-range", year >= from && year <= to);
-        const title = svg("title");
-        title.textContent = `${year}: ${n.toLocaleString()}`;
-        rect.append(title);
-        return rect;
-      }),
-    );
+    // 少ない年も見えるよう平方根で高さを決める（全体と表示範囲で同じ物差し）
+    const height = (n) => Math.max(1.5, (Math.sqrt(n) / Math.sqrt(max)) * 40);
+    const bar = (year, n, className, label) => {
+      const h = height(n);
+      const rect = svg("rect", { x: (year - bounds.min) * w, y: 40 - h, width: Math.max(w * 0.85, 0.4), height: h });
+      rect.setAttribute("class", className);
+      rect.classList.toggle("in-range", year >= from && year <= to);
+      const title = svg("title");
+      title.textContent = label;
+      rect.append(title);
+      return rect;
+    };
+    const bars = [];
+    for (const [year, n] of totalValues) {
+      const v = inView?.get(year) ?? 0;
+      const label = inView ? `${year}: ${fmt(v)} / ${fmt(n)}` : `${year}: ${fmt(n)}`;
+      bars.push(bar(year, n, inView ? "total" : "value", label));
+      if (inView && v > 0) bars.push(bar(year, v, "value", label));
+    }
+    histogram.replaceChildren(...bars);
   };
 
   const emit = () => {
@@ -322,7 +358,8 @@ export const createFilters = async (container, onChange, { defaultScales = [] } 
   await yearType.componentOnReady?.();
   resetSlider();
   refreshStats();
-  return { where, reset, active };
+  /** 件数とグラフを数え直す（地図を動かしたときに呼ぶ） */
+  return { where, reset, active, refreshStats };
 };
 
 /** 適用中の条件をチップで表示する（× で外せる） */

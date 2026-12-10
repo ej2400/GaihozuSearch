@@ -62,6 +62,9 @@ const STRINGS = {
     yearUnknownCount: (n) => `年が不明：${n.toLocaleString("ja")} 件`,
     activeFilters: "適用中の条件",
     excluding: (names) => `${names} を除く`,
+    inViewOfTotal: "地図の表示範囲の件数 / 全体の件数",
+    legendInView: "表示範囲",
+    legendTotal: "全体",
     sheetsWithCount: (n) => `${n.toLocaleString("ja")}`,
   },
   en: {
@@ -123,6 +126,9 @@ const STRINGS = {
     yearUnknownCount: (n) => `Unknown year: ${n.toLocaleString("en")}`,
     activeFilters: "Active filters",
     excluding: (names) => `excluding ${names}`,
+    inViewOfTotal: "Sheets in the map view / all sheets",
+    legendInView: "In view",
+    legendTotal: "All",
     sheetsWithCount: (n) => `${n.toLocaleString("en")}`,
   },
 };
