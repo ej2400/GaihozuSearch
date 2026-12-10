@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Search by Map | Gaihozu Digital Archive</title>
+    <meta name="description" content="Search the Gaihozu (maps of outer lands) archive of Tohoku University on an index map." />
+    <link rel="stylesheet" href="https://js.arcgis.com/5.2/esri/themes/light/main.css" />
+    <script type="module" src="https://js.arcgis.com/5.2/"></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="module" src="js/map-app.js"></script>
+  </head>
+  <body>
+    <calcite-shell>
+      <calcite-navigation slot="header">
+        <calcite-action slot="navigation-action" id="filtersToggle" icon="filter" text="Filters" data-i18n-attr="text:showFilters"></calcite-action>
+        <calcite-navigation-logo slot="logo" id="appLogo"></calcite-navigation-logo>
+        <calcite-button slot="content-end" id="otherPage" appearance="transparent" kind="neutral" icon-start="list"></calcite-button>
+        <calcite-button slot="content-end" id="langButton" appearance="transparent" kind="neutral" icon-start="language"></calcite-button>
+        <calcite-action slot="content-end" id="resultsToggle" icon="list-number" text="Results" data-i18n-attr="text:showResults"></calcite-action>
+      </calcite-navigation>
+
+      <calcite-shell-panel slot="panel-start" id="filtersPanel" width="m">
+        <calcite-panel data-i18n-attr="heading:filters">
+          <div id="filters" class="filters" aria-busy="true"><calcite-loader inline label="Loading"></calcite-loader></div>
+        </calcite-panel>
+      </calcite-shell-panel>
+
+      <div class="map-area">
+        <arcgis-map id="map" basemap="topo-vector" popup-component-enabled>
+          <arcgis-search slot="top-right" id="search"></arcgis-search>
+          <arcgis-zoom slot="top-left"></arcgis-zoom>
+          <arcgis-home slot="top-left"></arcgis-home>
+          <arcgis-scale-bar slot="bottom-left"></arcgis-scale-bar>
+        </arcgis-map>
+      </div>
+
+      <calcite-shell-panel slot="panel-end" id="resultsPanel" width="m">
+        <calcite-panel id="resultsPanelInner" data-i18n-attr="heading:results">
+          <calcite-list id="resultList" label="Results" selection-mode="none"></calcite-list>
+          <calcite-notice id="emptyNotice" icon="information" width="full" kind="brand">
+            <div slot="message" data-i18n="noResults"></div>
+          </calcite-notice>
+          <calcite-button slot="footer" id="loadMore" width="full" appearance="outline" data-i18n="loadMore" hidden></calcite-button>
+        </calcite-panel>
+      </calcite-shell-panel>
+    </calcite-shell>
+
+    <calcite-alert id="toast" auto-close auto-close-duration="medium" placement="bottom" icon>
+      <div slot="message" id="toastMessage"></div>
+    </calcite-alert>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Search by List | Gaihozu Digital Archive</title>
+    <meta name="description" content="Search the Gaihozu (maps of outer lands) archive of Tohoku University as a list with thumbnails." />
+    <link rel="stylesheet" href="https://js.arcgis.com/5.2/esri/themes/light/main.css" />
+    <script type="module" src="https://js.arcgis.com/5.2/"></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="module" src="js/list-app.js"></script>
+  </head>
+  <body>
+    <calcite-shell>
+      <calcite-navigation slot="header">
+        <calcite-action slot="navigation-action" id="filtersToggle" icon="filter" text="Filters" data-i18n-attr="text:showFilters"></calcite-action>
+        <calcite-navigation-logo slot="logo" id="appLogo"></calcite-navigation-logo>
+        <calcite-button slot="content-end" id="otherPage" appearance="transparent" kind="neutral" icon-start="map"></calcite-button>
+        <calcite-button slot="content-end" id="langButton" appearance="transparent" kind="neutral" icon-start="language"></calcite-button>
+      </calcite-navigation>
+
+      <calcite-shell-panel slot="panel-start" id="filtersPanel" width="m">
+        <calcite-panel data-i18n-attr="heading:filters">
+          <div id="filters" class="filters" aria-busy="true"><calcite-loader inline label="Loading"></calcite-loader></div>
+        </calcite-panel>
+      </calcite-shell-panel>
+
+      <main class="list-main" id="listMain">
+        <div class="list-toolbar">
+          <calcite-input-text
+            id="keyword"
+            class="keyword"
+            icon="search"
+            clearable
+            data-i18n-attr="placeholder:keyword,label:keyword"
+          ></calcite-input-text>
+          <calcite-select id="sort" class="sort" data-i18n-attr="label:sort">
+            <calcite-option value="ghzno" data-i18n="sortId"></calcite-option>
+            <calcite-option value="survey_year" data-i18n="sortSurvey"></calcite-option>
+            <calcite-option value="publication_year" data-i18n="sortPublication"></calcite-option>
+          </calcite-select>
+          <span id="count" class="count" aria-live="polite"></span>
+          <calcite-button id="exportCsv" appearance="outline" icon-start="export" data-i18n="exportCsv"></calcite-button>
+        </div>
+
+        <div id="cards" class="card-grid" aria-busy="true"></div>
+        <div id="status" class="list-status" hidden></div>
+        <div class="list-more">
+          <calcite-button id="loadMore" appearance="outline" width="half" data-i18n="loadMore" hidden></calcite-button>
+        </div>
+      </main>
+    </calcite-shell>
+
+    <calcite-alert id="toast" auto-close auto-close-duration="medium" placement="bottom" icon>
+      <div slot="message" id="toastMessage"></div>
+    </calcite-alert>
+  </body>
+</html>

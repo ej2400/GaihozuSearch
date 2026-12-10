@@ -1,0 +1,184 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--calcite-color-background, #f8f8f8);
+  font-family: var(--calcite-font-family, "Avenir Next", "Helvetica Neue", sans-serif);
+  color: var(--calcite-color-text-1, #151515);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+calcite-shell-panel {
+  --calcite-shell-panel-width: 320px;
+  --calcite-shell-panel-max-width: min(360px, 88vw);
+}
+
+/* ---- 検索条件 ---- */
+.filters calcite-label {
+  margin-bottom: 0.75rem;
+}
+.filters calcite-slider {
+  margin-top: 0.75rem;
+}
+.filter-footer {
+  padding: 0.75rem 1rem 1rem;
+}
+
+/* ---- 地図ページ ---- */
+.map-area {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+.map-area > arcgis-map {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+
+.list-thumb {
+  width: 64px;
+  height: 49px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--calcite-color-foreground-2, #eee);
+}
+
+#emptyNotice {
+  margin: 1rem;
+}
+
+/* ポップアップ */
+.sheet-popup {
+  display: grid;
+  gap: 0.75rem;
+}
+.sheet-popup-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  background: var(--calcite-color-foreground-2, #eee);
+}
+
+/* 項目一覧 */
+.sheet-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: var(--calcite-font-size--1, 0.875rem);
+}
+.sheet-meta dt {
+  color: var(--calcite-color-text-3, #6a6a6a);
+}
+.sheet-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.thumb-missing {
+  visibility: hidden;
+}
+
+/* ---- 一覧ページ ---- */
+.list-main {
+  height: 100%;
+  overflow: auto;
+}
+.list-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--calcite-color-foreground-1, #fff);
+  border-bottom: 1px solid var(--calcite-color-border-3, #dfdfdf);
+}
+.list-toolbar .keyword {
+  flex: 1 1 280px;
+}
+.list-toolbar .count {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.list-toolbar .sort {
+  flex: 0 1 180px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.sheet-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--calcite-color-foreground-1, #fff);
+  border: 1px solid var(--calcite-color-border-3, #dfdfdf);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.sheet-card-media {
+  display: block;
+  aspect-ratio: 480 / 368;
+  background: var(--calcite-color-foreground-2, #eee);
+}
+.sheet-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sheet-card-body {
+  flex: 1;
+  padding: 0.75rem 1rem 0.5rem;
+}
+.sheet-card-title {
+  margin: 0;
+  font-size: 1rem;
+}
+.sheet-card-subtitle {
+  margin: 0.125rem 0 0.5rem;
+  color: var(--calcite-color-text-2, #4a4a4a);
+  font-size: var(--calcite-font-size--1, 0.875rem);
+}
+.sheet-card-footer {
+  padding: 0 1rem 1rem;
+}
+
+.list-status {
+  padding: 1rem;
+}
+.list-more {
+  padding: 0 1rem 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- スマートフォン ---- */
+@media (max-width: 768px) {
+  .header-button-text {
+    display: none;
+  }
+  .is-phone calcite-navigation-logo {
+    --calcite-navigation-logo-heading-text-size: 0.95rem;
+  }
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  .sheet-card-body .sheet-meta {
+    display: none; /* 狭い画面では図幅番号・図幅名・ボタンだけ */
+  }
+}
