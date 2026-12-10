@@ -27,6 +27,20 @@ export const CONFIG = Object.freeze({
   phoneMaxWidth: 768,
 });
 
+/**
+ * 縮尺区分ごとの色（地図の枠線と、検索条件の凡例を兼ねたボタンで共通）。
+ * 大縮尺（詳しい図）ほど暖色、小縮尺ほど寒色。不明は灰色。
+ */
+export const SCALE_COLORS = Object.freeze({
+  1: "#b2182b",
+  2: "#e66101",
+  3: "#8c510a",
+  4: "#1b7837",
+  5: "#2166ac",
+  6: "#5e3c99",
+  9: "#7f7f7f",
+});
+
 /** 一覧・CSV で使うフィールド */
 export const FIELDS = Object.freeze([
   "OBJECTID",

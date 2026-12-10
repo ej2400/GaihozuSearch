@@ -27,7 +27,8 @@
       </calcite-shell-panel>
 
       <div class="map-area">
-        <arcgis-map id="map" basemap="topo-vector" popup-component-enabled>
+        <div id="hoverTip" class="hover-tip" role="tooltip" hidden></div>
+        <arcgis-map id="map" basemap="topo-vector" popup-disabled>
           <arcgis-search slot="top-right" id="search"></arcgis-search>
           <arcgis-zoom slot="top-left"></arcgis-zoom>
           <arcgis-home slot="top-left"></arcgis-home>
@@ -36,13 +37,20 @@
       </div>
 
       <calcite-shell-panel slot="panel-end" id="resultsPanel" width="m">
-        <calcite-panel id="resultsPanelInner" data-i18n-attr="heading:results">
-          <calcite-list id="resultList" label="Results" selection-mode="none"></calcite-list>
-          <calcite-notice id="emptyNotice" icon="information" width="full" kind="brand">
-            <div slot="message" data-i18n="noResults"></div>
-          </calcite-notice>
-          <calcite-button slot="footer" id="loadMore" width="full" appearance="outline" data-i18n="loadMore" hidden></calcite-button>
-        </calcite-panel>
+        <!-- 表示範囲の一覧 → クリック地点の一覧 → 図郭の詳細、と重ねて表示し「戻る」で戻る -->
+        <calcite-flow id="resultsFlow">
+          <calcite-flow-item id="viewItem" data-i18n-attr="heading:results">
+            <calcite-notice id="hintNotice" icon="lightbulb" width="full" closable scale="s">
+              <div slot="message" data-i18n="hint"></div>
+            </calcite-notice>
+            <div id="activeFilters" class="active-filters" hidden></div>
+            <calcite-list id="resultList" label="Results" selection-mode="none"></calcite-list>
+            <calcite-notice id="emptyNotice" icon="information" width="full" kind="brand">
+              <div slot="message" data-i18n="noResults"></div>
+            </calcite-notice>
+            <calcite-button slot="footer" id="loadMore" width="full" appearance="outline" data-i18n="loadMore" hidden></calcite-button>
+          </calcite-flow-item>
+        </calcite-flow>
       </calcite-shell-panel>
     </calcite-shell>
 

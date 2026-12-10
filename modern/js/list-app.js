@@ -1,11 +1,11 @@
 // リストから探す（Search by List）
 // 左：検索条件、右：該当する図郭のカード一覧（サムネイル付き）。CSV で保存できる。
-import { CONFIG } from "./config.js";
-import { countSheets, describeSheet, fetchAllSheets, fetchSheets, loadLayerInfo, sheetRows } from "./data.js";
+import { CONFIG, SCALE_COLORS } from "./config.js";
+import { countSheets, describeSheet, fetchAllSheets, fetchSheets, layer, loadLayerInfo, sheetRows } from "./data.js";
 import { downloadCsv } from "./csv.js";
-import { createFilters } from "./filters.js";
+import { createFilters, renderActiveFilters } from "./filters.js";
 import { LANG, t } from "./i18n.js";
-import { listCard } from "./sheet-card.js";
+import { listCard, sheetDetail } from "./sheet-card.js";
 import { setupShell, toast } from "./shell.js";
 
 const $ = (id) => document.getElementById(id);
@@ -19,7 +19,13 @@ const ui = {
   cards: $("cards"),
   status: $("status"),
   loadMore: $("loadMore"),
+  activeFilters: $("activeFilters"),
+  detailDialog: $("detailDialog"),
+  detailContent: $("detailContent"),
+  locator: $("locator"),
 };
+
+const [Graphic] = await $arcgis.import(["@arcgis/core/Graphic.js"]);
 
 setupShell("list", { start: ui.filtersPanel });
 
@@ -55,7 +61,7 @@ const showStatus = (text) => {
 const loadPage = async (token) => {
   const rows = await fetchSheets({ where: currentWhere(), orderBy: currentOrder(), start: state.loaded, num: CONFIG.listPageSize });
   if (token !== state.token) return;
-  ui.cards.append(...rows.map(listCard));
+  ui.cards.append(...rows.map((attributes) => listCard(attributes, openDetail)));
   state.loaded += rows.length;
   ui.loadMore.hidden = state.loaded >= state.total;
 };
@@ -101,6 +107,41 @@ ui.keyword.addEventListener("calciteInputTextInput", () => {
 ui.sort.addEventListener("calciteSelectChange", refresh);
 
 // ---------------------------------------------------------------------------
+// 詳細ダイアログ（大きなサムネイル・メタデータ・位置図）
+// ---------------------------------------------------------------------------
+const openDetail = async (attributes) => {
+  const sheet = describeSheet(attributes);
+  ui.detailDialog.heading = `${sheet.code}${sheet.name !== "—" ? ` ${sheet.name}` : ""}`;
+  ui.detailDialog.description = sheet.id;
+  ui.detailContent.replaceChildren(sheetDetail(attributes));
+  ui.detailDialog.open = true;
+
+  // 位置図：図郭の範囲を表示
+  try {
+    const query = layer.createQuery();
+    query.objectIds = [attributes.OBJECTID];
+    query.returnGeometry = true;
+    const { features } = await layer.queryFeatures(query);
+    const geometry = features[0]?.geometry;
+    await ui.locator.viewOnReady();
+    ui.locator.graphics.removeAll();
+    if (!geometry) return;
+    const color = SCALE_COLORS[attributes.scale_group] ?? SCALE_COLORS[9];
+    ui.locator.graphics.add(
+      new Graphic({
+        geometry,
+        symbol: { type: "simple-fill", color: [...hexToRgb(color), 0.2], outline: { color, width: 2 } },
+      }),
+    );
+    await ui.locator.goTo(geometry.extent.clone().expand(6), { animate: false }).catch(() => {});
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+// ---------------------------------------------------------------------------
 // CSV
 // ---------------------------------------------------------------------------
 ui.exportCsv.addEventListener("click", async () => {
@@ -132,8 +173,10 @@ ui.exportCsv.addEventListener("click", async () => {
 await loadLayerInfo();
 const filters = await createFilters(ui.filters, (where) => {
   state.filterWhere = where;
+  renderActiveFilters(ui.activeFilters, filters);
   refresh();
 });
 ui.filters.removeAttribute("aria-busy");
 state.filterWhere = filters.where();
+renderActiveFilters(ui.activeFilters, filters);
 refresh();

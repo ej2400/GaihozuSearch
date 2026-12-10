@@ -103,6 +103,17 @@ export const countSheets = async ({ where, geometry = null }) => {
   return layer.queryFeatureCount(query);
 };
 
+/** フィールドの値ごとの件数 Map(value → count) */
+export const countBy = async (field, where) => {
+  const query = layer.createQuery();
+  query.where = where;
+  query.groupByFieldsForStatistics = [field];
+  query.outStatistics = [{ statisticType: "count", onStatisticField: "OBJECTID", outStatisticFieldName: "n" }];
+  query.returnGeometry = false;
+  const { features } = await layer.queryFeatures(query);
+  return new Map(features.map(({ attributes }) => [attributes[field], attributes.n]));
+};
+
 /** 条件に合う図郭（ページ単位） */
 export const fetchSheets = async ({ where, geometry = null, orderBy = ["ghzno"], start = 0, num = 50 }) => {
   const query = layer.createQuery();

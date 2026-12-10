@@ -43,6 +43,7 @@
           <calcite-button id="exportCsv" appearance="outline" icon-start="export" data-i18n="exportCsv"></calcite-button>
         </div>
 
+        <div id="activeFilters" class="active-filters list-active-filters" hidden></div>
         <div id="cards" class="card-grid" aria-busy="true"></div>
         <div id="status" class="list-status" hidden></div>
         <div class="list-more">
@@ -50,6 +51,16 @@
         </div>
       </main>
     </calcite-shell>
+
+    <!-- 図郭の詳細（カードをクリックで開く） -->
+    <calcite-dialog id="detailDialog" modal width="m" data-i18n-attr="heading:details">
+      <div class="detail-layout">
+        <div id="detailContent"></div>
+        <arcgis-map id="locator" basemap="topo-vector" popup-disabled>
+          <arcgis-zoom slot="top-left"></arcgis-zoom>
+        </arcgis-map>
+      </div>
+    </calcite-dialog>
 
     <calcite-alert id="toast" auto-close auto-close-duration="medium" placement="bottom" icon>
       <div slot="message" id="toastMessage"></div>
