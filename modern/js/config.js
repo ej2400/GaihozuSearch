@@ -13,6 +13,9 @@ export const CONFIG = Object.freeze({
   initialCenter: [107.2, 12.5],
   initialScale: 36_978_595,
 
+  /** 地図ページの縮尺の初期選択（Experience Builder 版と同じ。6 = 1:1,000,000 以上、9 = 不明 は含めない） */
+  mapDefaultScales: Object.freeze([1, 2, 3, 4, 5]),
+
   /** 地図の右側リストの 1 回の読み込み件数 */
   mapListPageSize: 50,
   /** 一覧ページの 1 回の読み込み件数 */

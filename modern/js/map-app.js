@@ -51,6 +51,13 @@ layer.popupTemplate = {
 };
 
 await loadLayerInfo();
+
+// 検索条件を先に作り、その初期条件で地図を開く。
+// 縮尺の初期値は Experience Builder 版と同じ区分 1〜5（1:1,000,000 以上・不明は選べば表示）
+const filters = await createFilters(ui.filters, (where) => applyWhere(where), { defaultScales: CONFIG.mapDefaultScales });
+ui.filters.removeAttribute("aria-busy");
+state.where = filters.where();
+
 await ui.map.viewOnReady();
 // 初期表示の位置と条件を先に決めてからレイヤーを追加する（読み込みのやり直しを防ぐ）
 await ui.map.goTo({ center: CONFIG.initialCenter, scale: CONFIG.initialScale }, { animate: false }).catch(() => {});
@@ -176,6 +183,4 @@ const applyWhere = (where) => {
   refreshList();
 };
 
-const filters = await createFilters(ui.filters, applyWhere);
-ui.filters.removeAttribute("aria-busy");
-applyWhere(filters.where());
+refreshList();

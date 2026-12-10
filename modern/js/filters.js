@@ -53,9 +53,10 @@ const debounce = (fn, ms) => {
 /**
  * @param {HTMLElement} container 条件パネルを描画する要素
  * @param {(where: string) => void} onChange
+ * @param {{ defaultScales?: number[] }} [options] 縮尺の初期選択（「条件をクリア」でもこの状態に戻る）
  * @returns {{ where: () => string, reset: () => void }}
  */
-export const createFilters = async (container, onChange) => {
+export const createFilters = async (container, onChange, { defaultScales = [] } = {}) => {
   const regionPairs = await loadRegionPairs();
 
   // ---- 画像の有無 ----
@@ -75,8 +76,13 @@ export const createFilters = async (container, onChange) => {
   };
 
   // ---- 縮尺 ----
+  const defaultScaleSet = new Set(defaultScales.map(String));
   const scaleBox = combobox(t.any, scaleGroupOptions());
   scaleBox.label = t.scale;
+  const selectDefaultScales = () => {
+    for (const item of scaleBox.querySelectorAll("calcite-combobox-item")) item.selected = defaultScaleSet.has(item.value);
+  };
+  selectDefaultScales();
 
   // ---- 年 ----
   const yearType = create("calcite-segmented-control", { width: "full", scale: "s" });
@@ -164,7 +170,8 @@ export const createFilters = async (container, onChange) => {
 
   const reset = () => {
     imageOnly.checked = true;
-    for (const box of [worldBox, scaleBox]) for (const i of box.querySelectorAll("calcite-combobox-item")) i.selected = false;
+    for (const i of worldBox.querySelectorAll("calcite-combobox-item")) i.selected = false;
+    selectDefaultScales();
     setComboboxOptions(localBox, localRegionOptions());
     yearType.value = YEAR_FIELDS[0].field;
     for (const item of yearType.querySelectorAll("calcite-segmented-control-item")) item.checked = item.value === YEAR_FIELDS[0].field;
