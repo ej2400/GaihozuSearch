@@ -52,9 +52,10 @@ layer.popupTemplate = {
 
 await loadLayerInfo();
 await ui.map.viewOnReady();
+// 初期表示の位置と条件を先に決めてからレイヤーを追加する（読み込みのやり直しを防ぐ）
+await ui.map.goTo({ center: CONFIG.initialCenter, scale: CONFIG.initialScale }, { animate: false }).catch(() => {});
+layer.definitionExpression = state.where;
 ui.map.map.add(layer);
-ui.map.center = CONFIG.initialCenter;
-ui.map.scale = CONFIG.initialScale;
 const layerView = await ui.map.whenLayerView(layer);
 
 // 検索：図郭（ID・図幅番号・図幅名）と地名
@@ -171,7 +172,7 @@ reactiveUtils.when(
 // ---------------------------------------------------------------------------
 const applyWhere = (where) => {
   state.where = where;
-  layer.definitionExpression = where;
+  if (layer.definitionExpression !== where) layer.definitionExpression = where;
   refreshList();
 };
 
