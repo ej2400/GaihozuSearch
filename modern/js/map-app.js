@@ -327,7 +327,41 @@ const refreshList = async () => {
   }
 };
 
-ui.loadMore.addEventListener("click", () => loadPage(state.token).catch(console.error));
+// 続きを読み込む（ボタンを押したとき、または一覧の最後に近づいたとき）
+let loadingMore = false;
+const loadMore = async () => {
+  if (loadingMore || ui.loadMore.hidden || state.loaded >= state.total) return;
+  loadingMore = true;
+  ui.loadMore.loading = true;
+  try {
+    await loadPage(state.token);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    ui.loadMore.loading = false;
+    loadingMore = false;
+  }
+  // パネルが縦に長く、読み込んだ後も一覧の最後が近い場合は続けて読み込む
+  requestAnimationFrame(() => {
+    if (sentinelNearView()) loadMore();
+  });
+};
+ui.loadMore.addEventListener("click", loadMore);
+
+// 無限スクロール：「さらに表示」ボタンはパネル下部に固定されて常に見えるので、
+// 一覧の末尾 600px に重ねた透明な帯が見えたら読み込む（最後まで行く前に読み込みが始まる）
+// （パネルのスクロール領域は Calcite の Shadow DOM 内にあり rootMargin が効かないため）
+const sentinel = document.createElement("div");
+sentinel.className = "scroll-sentinel";
+sentinel.style.cssText = "height:600px;margin-top:-600px;flex:none;pointer-events:none;visibility:hidden";
+sentinel.setAttribute("aria-hidden", "true");
+ui.resultList.after(sentinel);
+const sentinelNearView = () => {
+  const r = sentinel.getBoundingClientRect();
+  const panel = ui.viewItem.getBoundingClientRect();
+  return r.height > 0 && r.top < panel.bottom && r.bottom > panel.top;
+};
+new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && loadMore()).observe(sentinel);
 
 // 地図の移動が止まったら、表示範囲の一覧と、縮尺ごとの件数・年のグラフを更新
 reactiveUtils.when(

@@ -191,9 +191,9 @@ export const createFilters = async (container, onChange, { defaultScales = [], v
       c.year = `${field} <> ${CONFIG.unknownYear}`;
     }
 
-    const code = codeInput.value.trim();
+    const code = (codeInput.value ?? "").trim();
     if (code) c.code = `UPPER(code) LIKE '%${sqlText(code.toUpperCase())}%'`;
-    const name = nameInput.value.trim();
+    const name = (nameInput.value ?? "").trim();
     if (name) c.name = `UPPER(name) LIKE '%${sqlText(name.toUpperCase())}%'`;
     return c;
   };
@@ -357,6 +357,8 @@ export const createFilters = async (container, onChange, { defaultScales = [], v
   await customElements.whenDefined("calcite-segmented-control");
   await yearType.componentOnReady?.();
   resetSlider();
+  // Calcite の部品が準備できる前に値を読むと undefined になるため、ここで待つ
+  await Promise.all([codeInput, nameInput, yearType, slider, includeUnknown].map((el) => el.componentOnReady?.()));
   refreshStats();
   /** 件数とグラフを数え直す（地図を動かしたときに呼ぶ） */
   return { where, reset, active, refreshStats };

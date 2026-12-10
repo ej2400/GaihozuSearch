@@ -440,3 +440,4 @@ button.sheet-card-title:hover {
 .histogram-legend .swatch.total {
   background: color-mix(in srgb, var(--calcite-color-brand, #007ac2) 22%, white);
 }
+
