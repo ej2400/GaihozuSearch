@@ -266,8 +266,13 @@ const setHoverTip = (info) => {
   const sub = document.createElement("span");
   sub.textContent = `${sheet.id} · ${sheet.scale}${more ? ` · ${t.hoverMore(more)}` : ""}`;
   ui.hoverTip.replaceChildren(title, sub);
-  ui.hoverTip.style.transform = `translate(${x + 14}px, ${y + 14}px)`;
+  // 地図の右端・下端ではカーソルの左側・上側に出して、地図の外にはみ出さないようにする
   ui.hoverTip.hidden = false;
+  const area = ui.hoverTip.parentElement;
+  const { offsetWidth: w, offsetHeight: h } = ui.hoverTip;
+  const left = x + 14 + w > area.clientWidth ? Math.max(0, x - 14 - w) : x + 14;
+  const top = y + 14 + h > area.clientHeight ? Math.max(0, y - 14 - h) : y + 14;
+  ui.hoverTip.style.transform = `translate(${left}px, ${top}px)`;
   ui.map.style.cursor = "pointer";
 };
 

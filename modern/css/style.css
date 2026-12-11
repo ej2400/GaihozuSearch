@@ -32,6 +32,8 @@ calcite-shell-panel {
   position: relative;
   height: 100%;
   width: 100%;
+  /* ツールチップなどが地図の外にはみ出してスクロールバーが出ないように */
+  overflow: hidden;
 }
 .map-area > arcgis-map {
   position: absolute;
@@ -48,8 +50,10 @@ calcite-shell-panel {
   background: var(--calcite-color-foreground-2, #eee);
 }
 
+/* width="full" は幅 100% になるため、余白を付けるときは auto に戻す（パネルからはみ出さないように） */
 #emptyNotice {
   margin: 1rem;
+  width: auto;
 }
 
 /* ポップアップ */
@@ -280,6 +284,7 @@ calcite-shell-panel {
 
 #hintNotice {
   margin: 8px 12px 0;
+  width: auto;
 }
 
 /* 地図上のツールチップ */
