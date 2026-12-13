@@ -156,7 +156,6 @@ const listItem = (attributes) => {
   // サムネイルの左端の色＝縮尺（地図の枠線と同じ色）
   const thumb = thumbnail(sheet, "list-thumb");
   thumb.slot = "content-start";
-  thumb.style.borderLeftColor = SCALE_COLORS[attributes.scale_group] ?? SCALE_COLORS[9];
   item.append(thumb);
 
   const imageAction = document.createElement("calcite-action");

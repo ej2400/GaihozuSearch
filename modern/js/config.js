@@ -37,8 +37,8 @@ export const SCALE_COLORS = Object.freeze({
   2: "#05466c", // 中縮尺   1:25,000〜1:49,999（Hub ヘッダー 2 段目の青）
   3: "#005e95", // 中縮尺   1:50,000〜1:99,999（Hub ヘッダー 1 段目の青）
   4: "#4f86b0", // 中縮尺   1:100,000〜1:199,999
-  5: "#a3a3a3", // 小縮尺   1:200,000〜1:999,999（範囲が広く目立つので薄めに）
-  6: "#bdbdbd", // 小縮尺   1:1,000,000〜
+  5: "#808080", // 小縮尺   1:200,000〜1:999,999（範囲が広く目立つので薄めに）
+  6: "#a0a0a0", // 小縮尺   1:1,000,000〜
   9: "#9a9a9a", // 不明（破線）
 });
 
@@ -50,7 +50,7 @@ export const SCALE_LEVELS = Object.freeze([
 ]);
 
 /** 地図の図郭の枠線の太さ（px） */
-export const OUTLINE_WIDTH = 0.8;
+export const OUTLINE_WIDTH = 0.5;
 
 /** 一覧・CSV で使うフィールド */
 export const FIELDS = Object.freeze([
