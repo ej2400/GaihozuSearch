@@ -365,6 +365,7 @@ calcite-shell-panel {
 }
 
 .list-thumb {
+  border-left: 4px solid transparent;
 }
 
 /* 一覧ページ：カードをクリックで詳細 */
