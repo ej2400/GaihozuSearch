@@ -42,6 +42,8 @@ const STRINGS = {
     loadError: "データを読み込めませんでした。時間をおいて再度お試しください。",
     any: "すべて",
     unknown: "不明",
+    // 縮尺区分の表記（レイヤーのドメインの「1:25,000 - 1:49,999」などを短く言い換える）
+    scaleGroupNames: { 1: "1:2.5万より大", 2: "1:2.5万〜1:5万", 3: "1:5万〜1:10万", 4: "1:10万〜1:20万", 5: "1:20万〜1:100万", 6: "1:100万〜" },
     yes: "あり",
     no: "なし",
     image: "画像",
@@ -109,6 +111,7 @@ const STRINGS = {
     loadError: "Could not load the data. Please try again later.",
     any: "All",
     unknown: "Unknown",
+    scaleGroupNames: { 1: "Larger than 1:25k", 2: "1:25k–1:50k", 3: "1:50k–1:100k", 4: "1:100k–1:200k", 5: "1:200k–1:1M", 6: "1:1M and smaller" },
     yes: "Yes",
     no: "No",
     image: "Image",

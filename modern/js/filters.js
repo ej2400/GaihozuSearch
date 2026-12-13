@@ -96,8 +96,8 @@ export const createFilters = async (container, onChange, { defaultScales = [], v
   const scaleList = create("div", { className: "scale-chips", role: "group" });
   scaleList.setAttribute("aria-label", t.scale);
   const scaleButtons = new Map();
-  for (const { code, name } of scaleOptions) {
-    const button = create("button", { type: "button", className: "scale-chip" });
+  for (const { code, name, range } of scaleOptions) {
+    const button = create("button", { type: "button", className: "scale-chip", title: range });
     button.style.setProperty("--chip-color", SCALE_COLORS[code] ?? "#7f7f7f");
     const swatch = create("span", { className: "scale-chip-swatch" });
     swatch.setAttribute("aria-hidden", "true");
