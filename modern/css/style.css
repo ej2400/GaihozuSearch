@@ -23,6 +23,12 @@ calcite-shell-panel {
   --calcite-shell-panel-width: 320px;
   --calcite-shell-panel-max-width: min(360px, 88vw);
 }
+/* タブレットを横にした幅や小さめのノート PC（769〜1366px）では、地図を広く取るため左右の列を狭くする */
+@media (min-width: 769px) and (max-width: 1366px) {
+  calcite-shell-panel {
+    --calcite-shell-panel-width: 260px;
+  }
+}
 
 /* ---- 検索条件 ---- */
 .filters calcite-label {
