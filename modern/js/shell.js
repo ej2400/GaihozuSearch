@@ -1,6 +1,6 @@
 // 両ページ共通：ヘッダーの文言・言語切り替え・ページ間リンク・パネルの開閉
 import { CONFIG } from "./config.js";
-import { LANG, applyStaticText, pageUrl, t, urlForLang } from "./i18n.js";
+import { EMBED, LANG, applyStaticText, pageUrl, t, urlForLang } from "./i18n.js";
 
 export const isPhone = () => window.matchMedia(`(max-width: ${CONFIG.phoneMaxWidth}px)`).matches;
 
@@ -10,6 +10,8 @@ export const isPhone = () => window.matchMedia(`(max-width: ${CONFIG.phoneMaxWid
  */
 export const setupShell = (page, panels = {}) => {
   applyStaticText();
+  // 埋め込みモード：PC ではヘッダーごと隠し、スマートフォンではパネルの開閉ボタンだけ残す（CSS の .is-embed）
+  document.documentElement.classList.toggle("is-embed", EMBED);
   document.title = `${page === "map" ? t.mapTitle : t.listTitle} | ${t.appTitle}`;
 
   const logo = document.getElementById("appLogo");

@@ -22,10 +22,12 @@ list.html?lang=ja   list.html?lang=en
 
 ### Hub への埋め込み
 
+埋め込むときは `embed=1` も付ける。PC ではアプリのヘッダーを隠し、スマートフォンではパネルの開閉ボタンだけを残す（サイト名・言語切り替え・ページ間リンクは Hub のメニューが担う）。
+
 Hub のページの埋め込み（iframe）の URL にパラメータを付ける。
 
-- 日本語サイト（gaihozu-jp-tohokugeo）：`…/map.html?lang=ja`
-- 英語サイト（gaihozu-tohokugeo）：`…/map.html?lang=en`
+- 日本語サイト（gaihozu-jp-tohokugeo）：`…/map.html?lang=ja&embed=1`
+- 英語サイト（gaihozu-tohokugeo）：`…/map.html?lang=en&embed=1`
 
 ## 公開（GitHub Pages・レビュー用）
 

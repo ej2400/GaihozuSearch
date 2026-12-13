@@ -149,6 +149,12 @@ const pickLang = () => {
 };
 
 export const LANG = pickLang();
+
+/**
+ * 埋め込みモード（?embed=1）。正式サイト（Hub）のページに iframe で置くときに使う。
+ * サイト名・言語切り替え・ページ間リンクは Hub のメニューが担うので、アプリのヘッダーから外す。
+ */
+export const EMBED = ["1", "true", "yes"].includes((new URLSearchParams(location.search).get("embed") ?? "").toLowerCase());
 export const t = STRINGS[LANG];
 
 /** 同じページの別言語版の URL（他のパラメータは保つ） */

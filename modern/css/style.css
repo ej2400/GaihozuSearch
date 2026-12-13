@@ -468,3 +468,15 @@ button.sheet-card-title:hover {
   background: color-mix(in srgb, var(--calcite-color-brand, #007ac2) 22%, white);
 }
 
+
+/* ===== 埋め込みモード（?embed=1、Hub のページに iframe で置くとき） ===== */
+/* サイト名・ページ名・言語切り替え・もう一方のページへのリンクは Hub のメニューにあるので出さない */
+.is-embed calcite-navigation-logo,
+.is-embed #otherPage,
+.is-embed #langButton {
+  display: none;
+}
+/* PC ではパネルが常に開いているので、ヘッダーそのものを隠す */
+.is-embed calcite-shell:not(.is-phone) calcite-navigation {
+  display: none;
+}
