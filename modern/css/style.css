@@ -222,6 +222,21 @@ calcite-shell-panel {
 .scale-chip.is-empty {
   opacity: 0.55;
 }
+.scale-level {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--calcite-color-text-2, #4a4a4a);
+}
+.scale-level:first-child {
+  margin-top: 0;
+}
+.scale-level-gap {
+  margin-top: 2px;
+}
+.scale-chip[data-code="9"] .scale-chip-swatch {
+  border-style: dashed;
+}
 .scale-chip-swatch {
   display: inline-block;
   width: 12px;
@@ -230,8 +245,7 @@ calcite-shell-panel {
   border-radius: 2px;
 }
 .scale-chip[aria-pressed="false"] .scale-chip-swatch {
-  border-style: dashed;
-  opacity: 0.6;
+  opacity: 0.35; /* 破線は「不明」の印なので、未選択は薄くするだけ */
 }
 .scale-chip-count {
   font-variant-numeric: tabular-nums;

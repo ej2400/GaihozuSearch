@@ -5,7 +5,7 @@
 //   1. 表示範囲にある図郭の一覧（地図を動かすと更新）
 //   2. 地図をクリックした地点を含む図郭の一覧（縮尺の大きい順）
 //   3. 図郭の詳細（サムネイル・画像へのリンク・メタデータ）
-import { CONFIG, SCALE_COLORS } from "./config.js";
+import { CONFIG, OUTLINE_WIDTH, SCALE_COLORS } from "./config.js";
 import { countSheets, describeSheet, fetchSheets, layer, loadLayerInfo } from "./data.js";
 import { createFilters, renderActiveFilters } from "./filters.js";
 import { t } from "./i18n.js";
@@ -62,17 +62,20 @@ ui.hintNotice.addEventListener("calciteNoticeClose", () => {
 // ---------------------------------------------------------------------------
 // 地図とレイヤー（枠線の色＝縮尺。検索条件の縮尺ボタンが凡例を兼ねる）
 // ---------------------------------------------------------------------------
-const outline = (hex, width = 0.8) => ({
+const outline = (hex, style = "solid") => ({
   type: "simple-fill",
   color: [0, 0, 0, 0], // 図郭が何重にも重なるので塗りはなし
-  outline: { color: hex, width },
+  outline: { color: hex, width: OUTLINE_WIDTH, style },
 });
 layer.title = t.appTitle;
 layer.renderer = {
   type: "unique-value",
   field: "scale_group",
-  defaultSymbol: outline(SCALE_COLORS[9]),
-  uniqueValueInfos: Object.entries(SCALE_COLORS).map(([code, hex]) => ({ value: Number(code), symbol: outline(hex) })),
+  defaultSymbol: outline(SCALE_COLORS[9], "dash"),
+  uniqueValueInfos: Object.entries(SCALE_COLORS).map(([code, hex]) => ({
+    value: Number(code),
+    symbol: outline(hex, code === "9" ? "dash" : "solid"), // 不明は破線
+  })),
 };
 
 await loadLayerInfo();

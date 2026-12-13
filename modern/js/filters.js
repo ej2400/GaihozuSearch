@@ -5,7 +5,7 @@
 // - 縮尺は色付きのボタン（地図の枠線の色と同じ＝凡例を兼ねる）。件数も表示
 // - 年は分布のグラフの上で範囲を選ぶ
 // - 適用中の条件はチップとして結果の上に出し、× で個別に外せる（renderActiveFilters）
-import { CONFIG, SCALE_COLORS } from "./config.js";
+import { CONFIG, SCALE_COLORS, SCALE_LEVELS } from "./config.js";
 import { countBy, localRegionOptions, loadRegionPairs, scaleGroupOptions, worldRegionOptions, yearBounds } from "./data.js";
 import { t } from "./i18n.js";
 
@@ -106,6 +106,10 @@ export const createFilters = async (container, onChange, { defaultScales = [], v
     button.append(swatch, text, count);
     button.dataset.code = String(code);
     scaleButtons.set(code, { button, count });
+    // 大・中・小の見出しを、その段階の最初の区分の前に入れる
+    const level = SCALE_LEVELS.find((l) => l.codes[0] === code);
+    if (level) scaleList.append(create("div", { className: "scale-level", textContent: t[level.key] }));
+    else if (code === 9) scaleList.append(create("div", { className: "scale-level scale-level-gap" }));
     scaleList.append(button);
   }
   const setScales = (codes) => {

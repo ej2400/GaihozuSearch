@@ -29,17 +29,28 @@ export const CONFIG = Object.freeze({
 
 /**
  * 縮尺区分ごとの色（地図の枠線と、検索条件の凡例を兼ねたボタンで共通）。
- * 大縮尺（詳しい図）ほど暖色、小縮尺ほど寒色。不明は灰色。
+ * 大・中・小の 3 段階を色相で、同じ段階の中の区分を濃淡で区別する（濃いほど大縮尺）。
+ * 赤・紫・紺灰は、地形図の背景地図（緑・水色・茶・橙）と重ならない色。
  */
 export const SCALE_COLORS = Object.freeze({
-  1: "#b2182b",
-  2: "#e66101",
-  3: "#8c510a",
-  4: "#1b7837",
-  5: "#2166ac",
-  6: "#5e3c99",
-  9: "#7f7f7f",
+  1: "#c8102e", // 大縮尺   〜1:24,999
+  2: "#5a1e72", // 中縮尺   1:25,000〜1:49,999
+  3: "#8a3d9e", // 中縮尺   1:50,000〜1:99,999
+  4: "#b07ac2", // 中縮尺   1:100,000〜1:199,999
+  5: "#1f3a5f", // 小縮尺   1:200,000〜1:999,999
+  6: "#5f7590", // 小縮尺   1:1,000,000〜
+  9: "#8f8f8f", // 不明（破線）
 });
+
+/** 縮尺区分の 3 段階（検索条件の縮尺ボタンの見出し） */
+export const SCALE_LEVELS = Object.freeze([
+  Object.freeze({ key: "scaleLarge", codes: Object.freeze([1]) }),
+  Object.freeze({ key: "scaleMedium", codes: Object.freeze([2, 3, 4]) }),
+  Object.freeze({ key: "scaleSmall", codes: Object.freeze([5, 6]) }),
+]);
+
+/** 地図の図郭の枠線の太さ（px） */
+export const OUTLINE_WIDTH = 1.4;
 
 /** 一覧・CSV で使うフィールド */
 export const FIELDS = Object.freeze([
