@@ -1,3 +1,11 @@
+/* 正式サイト（Hub）の青をアプリの基本色に（ボタン、年のグラフの選択範囲、フォーカス表示など） */
+:root,
+.calcite-mode-light {
+  --calcite-color-brand: #005e95;
+  --calcite-color-brand-hover: #05466c;
+  --calcite-color-brand-press: #05466c;
+}
+
 html,
 body {
   margin: 0;

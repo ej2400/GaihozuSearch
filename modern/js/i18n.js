@@ -5,8 +5,9 @@
 const STRINGS = {
   ja: {
     appTitle: "外邦図デジタルアーカイブ",
-    mapTitle: "地図から探す",
-    listTitle: "リストから探す",
+    // ページ名は正式サイト（Hub）のメニューと同じく、日英共通の英語表記
+    mapTitle: "Search by Map",
+    listTitle: "Search by List",
     filters: "検索条件",
     results: "検索結果",
     reset: "条件をクリア",
@@ -71,7 +72,7 @@ const STRINGS = {
     sheetsWithCount: (n) => `${n.toLocaleString("ja")}`,
   },
   en: {
-    appTitle: "Gaihozu Digital Archive",
+    appTitle: "Gaihozu Digital Archives",
     mapTitle: "Search by Map",
     listTitle: "Search by List",
     filters: "Search parameters",
