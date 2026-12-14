@@ -101,7 +101,9 @@ export const createFilters = async (container, onChange, { defaultScales = [], v
     button.style.setProperty("--chip-color", SCALE_COLORS[code] ?? "#7f7f7f");
     const swatch = create("span", { className: "scale-chip-swatch" });
     swatch.setAttribute("aria-hidden", "true");
-    const text = create("span", { className: "scale-chip-label", textContent: name });
+    // 「1:100,000 - 1:199,999」を「1:100,000–199,999」に縮めて 1 行に収める（元の表記はツールチップに）
+    const shortName = name.replace(/^-\s*/, "– ").replace(/\s+-\s+1:/, "–").replace(/\s*-$/, " –");
+    const text = create("span", { className: "scale-chip-label", textContent: shortName, title: name });
     const count = create("span", { className: "scale-chip-count" });
     button.append(swatch, text, count);
     button.dataset.code = String(code);

@@ -1,14 +1,30 @@
 /*
- * アプリの基調色：藍（あい）。
- * Calcite 標準の明るい青から、古地図・資料館の落ち着いた雰囲気に合う深い藍に変更。
- * ボタン・スイッチ・選択中の項目・年のグラフに使われる。
+ * アプリの基調色：埋め込み先の外邦図デジタルアーカイブ（ArcGIS Hub サイト）のテーマ色 #05466c に合わせる。
+ * ボタン・スイッチ・選択中の項目・年のグラフ・リンクに使われる。
  */
 :root {
-  --calcite-color-brand: #2c4a86;
-  --calcite-color-brand-hover: #243f74;
-  --calcite-color-brand-press: #1c3361;
-  --calcite-color-text-link: #2c4a86;
-  --calcite-color-focus: #2c4a86;
+  --calcite-color-brand: #05466c;
+  --calcite-color-brand-hover: #043a5a;
+  --calcite-color-brand-press: #032f49;
+  --calcite-color-text-link: #05466c;
+  --calcite-color-focus: #05466c;
+}
+
+/* 中くらいの画面（Hub に埋め込んだときの幅 約 940px など）では、地図が狭くならないようパネルを細くする */
+@media (min-width: 769px) and (max-width: 1100px) {
+  calcite-shell-panel {
+    --calcite-shell-panel-width: 264px !important;
+  }
+}
+
+/*
+ * Hub に埋め込まれたとき：サイト名・ページ切り替え・言語切り替えは Hub 側にあるので出さず、
+ * パネルを開閉するボタンだけの細いバーにする。
+ */
+.is-embedded #appLogo,
+.is-embedded #otherPage,
+.is-embedded #langButton {
+  display: none;
 }
 
 html,
@@ -211,7 +227,7 @@ calcite-shell-panel {
   display: grid;
   grid-template-columns: 14px 1fr auto;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   padding: 6px 8px;
   border: 1px solid var(--calcite-color-border-3, #dfdfdf);
@@ -246,7 +262,15 @@ calcite-shell-panel {
   border-style: dashed;
   opacity: 0.6;
 }
+.scale-chip-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
 .scale-chip-count {
+  font-size: 0.75rem;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--calcite-color-text-3, #6a6a6a);
 }

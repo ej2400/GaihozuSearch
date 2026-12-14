@@ -2,6 +2,20 @@
 import { CONFIG } from "./config.js";
 import { LANG, applyStaticText, pageUrl, t, urlForLang } from "./i18n.js";
 
+/**
+ * Hub などのページに iframe で埋め込まれているか。URL の embed=1 / embed=0 で明示もできる。
+ */
+export const isEmbedded = (() => {
+  const param = new URLSearchParams(location.search).get("embed");
+  if (param === "1") return true;
+  if (param === "0") return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true; // 別ドメインの親ページは参照できない＝埋め込まれている
+  }
+})();
+
 export const isPhone = () => window.matchMedia(`(max-width: ${CONFIG.phoneMaxWidth}px)`).matches;
 
 /**
@@ -10,6 +24,9 @@ export const isPhone = () => window.matchMedia(`(max-width: ${CONFIG.phoneMaxWid
  */
 export const setupShell = (page, panels = {}) => {
   applyStaticText();
+  document.documentElement.classList.toggle("is-embedded", isEmbedded);
+  // 埋め込み時はパネル開閉ボタンだけの細いバーにする
+  if (isEmbedded) document.querySelector("calcite-navigation")?.setAttribute("scale", "s");
   document.title = `${page === "map" ? t.mapTitle : t.listTitle} | ${t.appTitle}`;
 
   const logo = document.getElementById("appLogo");
