@@ -28,11 +28,15 @@
 
       <div class="map-area">
         <div id="hoverTip" class="hover-tip" role="tooltip" hidden></div>
-        <arcgis-map id="map" basemap="topo-vector" popup-disabled>
+        <!-- 背景地図は map-app.js で設定（前回選んだもの、なければアンティーク調） -->
+        <arcgis-map id="map" popup-disabled>
           <arcgis-search slot="top-right" id="search"></arcgis-search>
           <arcgis-zoom slot="top-left"></arcgis-zoom>
           <arcgis-home slot="top-left"></arcgis-home>
           <arcgis-scale-bar slot="bottom-left"></arcgis-scale-bar>
+          <arcgis-expand slot="bottom-right" id="basemapExpand" expand-icon="basemap" mode="floating" data-i18n-attr="expand-tooltip:basemap,collapse-tooltip:basemap">
+            <arcgis-basemap-gallery id="basemapGallery"></arcgis-basemap-gallery>
+          </arcgis-expand>
         </arcgis-map>
       </div>
 

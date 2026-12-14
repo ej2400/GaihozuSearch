@@ -1,3 +1,16 @@
+/*
+ * アプリの基調色：藍（あい）。
+ * Calcite 標準の明るい青から、古地図・資料館の落ち着いた雰囲気に合う深い藍に変更。
+ * ボタン・スイッチ・選択中の項目・年のグラフに使われる。
+ */
+:root {
+  --calcite-color-brand: #2c4a86;
+  --calcite-color-brand-hover: #243f74;
+  --calcite-color-brand-press: #1c3361;
+  --calcite-color-text-link: #2c4a86;
+  --calcite-color-focus: #2c4a86;
+}
+
 html,
 body {
   margin: 0;

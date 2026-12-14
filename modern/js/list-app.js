@@ -1,6 +1,6 @@
 // リストから探す（Search by List）
 // 左：検索条件、右：該当する図郭のカード一覧（サムネイル付き）。CSV で保存できる。
-import { CONFIG, SCALE_COLORS } from "./config.js";
+import { BASEMAP_STORAGE_KEY, BASEMAPS, CONFIG, SCALE_COLORS } from "./config.js";
 import { countSheets, describeSheet, fetchAllSheets, fetchSheets, layer, loadLayerInfo, sheetRows } from "./data.js";
 import { downloadCsv } from "./csv.js";
 import { createFilters, renderActiveFilters } from "./filters.js";
@@ -25,7 +25,19 @@ const ui = {
   locator: $("locator"),
 };
 
-const [Graphic] = await $arcgis.import(["@arcgis/core/Graphic.js"]);
+const [Graphic, Basemap] = await $arcgis.import(["@arcgis/core/Graphic.js", "@arcgis/core/Basemap.js"]);
+
+// 詳細ダイアログの位置図は、地図ページで選んだ背景地図に合わせる（なければ既定）
+{
+  let saved = null;
+  try {
+    saved = localStorage.getItem(BASEMAP_STORAGE_KEY);
+  } catch {
+    /* 既定のまま */
+  }
+  const option = BASEMAPS.find((b) => b.key === saved) ?? BASEMAPS[0];
+  $("locator").basemap = option.item ? new Basemap({ portalItem: { id: option.item } }) : option.id;
+}
 
 setupShell("list", { start: ui.filtersPanel });
 
