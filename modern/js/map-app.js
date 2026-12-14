@@ -78,6 +78,8 @@ const outline = (hex, halo) => ({
         // 細め・やや透過：図郭が密集する地域でも色の塊に見えにくくする
         { type: "CIMSolidStroke", enable: true, width: 0.7, color: [...hexToRgb(hex), halo ? 255 : 215] },
         { type: "CIMSolidStroke", enable: halo, width: 2.4, color: [255, 255, 255, 190] },
+        // 見えない塗り：これがないと枠線の上しか反応せず、図郭の内側にカーソルを乗せても選べない
+        { type: "CIMSolidFill", enable: true, color: [255, 255, 255, 1] },
       ],
     },
   },
