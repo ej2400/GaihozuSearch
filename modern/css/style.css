@@ -44,6 +44,12 @@ calcite-shell-panel {
   --calcite-shell-panel-width: 320px;
   --calcite-shell-panel-max-width: min(360px, 88vw);
 }
+/* タブレットを横にした幅や小さめのノート PC（769〜1366px）や Hub に埋め込んだとき（幅 約 940px）は、地図を広く取るため左右の列を狭くする */
+@media (min-width: 769px) and (max-width: 1366px) {
+  calcite-shell-panel {
+    --calcite-shell-panel-width: 260px;
+  }
+}
 
 /* ---- 検索条件 ---- */
 .filters calcite-label {
@@ -251,6 +257,21 @@ calcite-shell-panel {
 .scale-chip.is-empty {
   opacity: 0.55;
 }
+.scale-level {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--calcite-color-text-2, #4a4a4a);
+}
+.scale-level:first-child {
+  margin-top: 0;
+}
+.scale-level-gap {
+  margin-top: 2px;
+}
+.scale-chip[data-code="9"] .scale-chip-swatch {
+  border-style: dashed;
+}
 .scale-chip-swatch {
   display: inline-block;
   width: 12px;
@@ -259,8 +280,7 @@ calcite-shell-panel {
   border-radius: 2px;
 }
 .scale-chip[aria-pressed="false"] .scale-chip-swatch {
-  border-style: dashed;
-  opacity: 0.6;
+  opacity: 0.35; /* 破線は「不明」の印なので、未選択は薄くするだけ */
 }
 .scale-chip-label {
   white-space: nowrap;

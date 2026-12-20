@@ -24,6 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      # ブラウザが古いファイルを使い続けないよう、読み込むファイルの URL に版（コミット）を付ける
+      - name: Add version to file URLs
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i -E "s#(from \"\./[A-Za-z0-9_-]+\.js)\"#\1?v=${v}\"#g" modern/js/*.js
+          sed -i -E "s#(src=\"js/[A-Za-z0-9_-]+\.js)\"#\1?v=${v}\"#; s#(href=\"css/style\.css)\"#\1?v=${v}\"#" modern/*.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: modern

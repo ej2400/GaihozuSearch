@@ -5,7 +5,7 @@
 //   1. 表示範囲にある図郭の一覧（地図を動かすと更新）
 //   2. 地図をクリックした地点を含む図郭の一覧（縮尺の大きい順）
 //   3. 図郭の詳細（サムネイル・画像へのリンク・メタデータ）
-import { BASEMAP_STORAGE_KEY, BASEMAPS, CONFIG, SCALE_COLORS } from "./config.js";
+import { BASEMAP_STORAGE_KEY, BASEMAPS, CONFIG, OUTLINE_WIDTH, SCALE_COLORS } from "./config.js";
 import { countSheets, describeSheet, fetchSheets, layer, loadLayerInfo } from "./data.js";
 import { createFilters, renderActiveFilters } from "./filters.js";
 import { t } from "./i18n.js";
@@ -67,16 +67,23 @@ const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)
 /**
  * 図郭の枠線（塗りはなし：図郭が何重にも重なるため）。
  * 暗い背景地図（衛星画像など）では、濃い色の枠線が沈まないよう白い縁取りを付ける。
+ * 縮尺が不明の図郭は破線。
  */
-const outline = (hex, halo) => ({
+const outline = (hex, halo, dashed = false) => ({
   type: "cim",
   data: {
     type: "CIMSymbolReference",
     symbol: {
       type: "CIMPolygonSymbol",
       symbolLayers: [
-        // 細め・やや透過：図郭が密集する地域でも色の塊に見えにくくする
-        { type: "CIMSolidStroke", enable: true, width: 0.7, color: [...hexToRgb(hex), halo ? 255 : 215] },
+        // 細い線：図郭が密集する地域でも色の塊に見えにくくする
+        {
+          type: "CIMSolidStroke",
+          enable: true,
+          width: OUTLINE_WIDTH,
+          color: [...hexToRgb(hex), 255],
+          effects: dashed ? [{ type: "CIMGeometricEffectDashes", dashTemplate: [4, 3], lineDashEnding: "NoConstraint" }] : [],
+        },
         { type: "CIMSolidStroke", enable: halo, width: 2.4, color: [255, 255, 255, 190] },
         // 見えない塗り：これがないと枠線の上しか反応せず、図郭の内側にカーソルを乗せても選べない
         { type: "CIMSolidFill", enable: true, color: [255, 255, 255, 1] },
@@ -87,8 +94,11 @@ const outline = (hex, halo) => ({
 const makeRenderer = (halo = false) => ({
   type: "unique-value",
   field: "scale_group",
-  defaultSymbol: outline(SCALE_COLORS[9], halo),
-  uniqueValueInfos: Object.entries(SCALE_COLORS).map(([code, hex]) => ({ value: Number(code), symbol: outline(hex, halo) })),
+  defaultSymbol: outline(SCALE_COLORS[9], halo, true),
+  uniqueValueInfos: Object.entries(SCALE_COLORS).map(([code, hex]) => ({
+    value: Number(code),
+    symbol: outline(hex, halo, code === "9"), // 不明は破線
+  })),
 });
 layer.title = t.appTitle;
 layer.renderer = makeRenderer();
