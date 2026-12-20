@@ -5,7 +5,7 @@
 // - 縮尺は色付きのボタン（地図の枠線の色と同じ＝凡例を兼ねる）。件数も表示
 // - 年は分布のグラフの上で範囲を選ぶ
 // - 適用中の条件はチップとして結果の上に出し、× で個別に外せる（renderActiveFilters）
-import { CONFIG, SCALE_COLORS } from "./config.js";
+import { CONFIG, SCALE_COLORS, SCALE_LEVELS } from "./config.js";
 import { countBy, localRegionOptions, loadRegionPairs, scaleGroupOptions, worldRegionOptions, yearBounds } from "./data.js";
 import { t } from "./i18n.js";
 
@@ -96,18 +96,21 @@ export const createFilters = async (container, onChange, { defaultScales = [], v
   const scaleList = create("div", { className: "scale-chips", role: "group" });
   scaleList.setAttribute("aria-label", t.scale);
   const scaleButtons = new Map();
-  for (const { code, name } of scaleOptions) {
-    const button = create("button", { type: "button", className: "scale-chip" });
+  for (const { code, name, range } of scaleOptions) {
+    const button = create("button", { type: "button", className: "scale-chip", title: range });
     button.style.setProperty("--chip-color", SCALE_COLORS[code] ?? "#7f7f7f");
     const swatch = create("span", { className: "scale-chip-swatch" });
     swatch.setAttribute("aria-hidden", "true");
-    // 「1:100,000 - 1:199,999」を「1:100,000–199,999」に縮めて 1 行に収める（元の表記はツールチップに）
-    const shortName = name.replace(/^-\s*/, "– ").replace(/\s+-\s+1:/, "–").replace(/\s*-$/, " –");
-    const text = create("span", { className: "scale-chip-label", textContent: shortName, title: name });
+    // 表記は data.js で「1:5万〜1:10万」のように短くしてある（元の範囲はボタンのツールチップに）
+    const text = create("span", { className: "scale-chip-label", textContent: name });
     const count = create("span", { className: "scale-chip-count" });
     button.append(swatch, text, count);
     button.dataset.code = String(code);
     scaleButtons.set(code, { button, count });
+    // 大・中・小の見出しを、その段階の最初の区分の前に入れる
+    const level = SCALE_LEVELS.find((l) => l.codes[0] === code);
+    if (level) scaleList.append(create("div", { className: "scale-level", textContent: t[level.key] }));
+    else if (code === 9) scaleList.append(create("div", { className: "scale-level scale-level-gap" }));
     scaleList.append(button);
   }
   const setScales = (codes) => {

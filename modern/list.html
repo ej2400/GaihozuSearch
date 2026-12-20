@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Search by List | Gaihozu Digital Archive</title>
+    <title>Search by List | Gaihozu Digital Archives</title>
     <meta name="description" content="Search the Gaihozu (maps of outer lands) archive of Tohoku University as a list with thumbnails." />
     <link rel="stylesheet" href="https://js.arcgis.com/5.2/esri/themes/light/main.css" />
     <script type="module" src="https://js.arcgis.com/5.2/"></script>
@@ -19,7 +19,7 @@
         <calcite-button slot="content-end" id="langButton" appearance="transparent" kind="neutral" icon-start="language"></calcite-button>
       </calcite-navigation>
 
-      <calcite-shell-panel slot="panel-start" id="filtersPanel" width="m">
+      <calcite-shell-panel slot="panel-start" id="filtersPanel" width="m" resizable>
         <calcite-panel data-i18n-attr="heading:filters">
           <div id="filters" class="filters" aria-busy="true"><calcite-loader inline label="Loading"></calcite-loader></div>
         </calcite-panel>

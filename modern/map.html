@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Search by Map | Gaihozu Digital Archive</title>
+    <title>Search by Map | Gaihozu Digital Archives</title>
     <meta name="description" content="Search the Gaihozu (maps of outer lands) archive of Tohoku University on an index map." />
     <link rel="stylesheet" href="https://js.arcgis.com/5.2/esri/themes/light/main.css" />
     <script type="module" src="https://js.arcgis.com/5.2/"></script>
@@ -20,7 +20,7 @@
         <calcite-action slot="content-end" id="resultsToggle" icon="list-number" text="Results" data-i18n-attr="text:showResults"></calcite-action>
       </calcite-navigation>
 
-      <calcite-shell-panel slot="panel-start" id="filtersPanel" width="m">
+      <calcite-shell-panel slot="panel-start" id="filtersPanel" width="m" resizable>
         <calcite-panel data-i18n-attr="heading:filters">
           <div id="filters" class="filters" aria-busy="true"><calcite-loader inline label="Loading"></calcite-loader></div>
         </calcite-panel>
@@ -40,7 +40,7 @@
         </arcgis-map>
       </div>
 
-      <calcite-shell-panel slot="panel-end" id="resultsPanel" width="m">
+      <calcite-shell-panel slot="panel-end" id="resultsPanel" width="m" resizable>
         <!-- 表示範囲の一覧 → クリック地点の一覧 → 図郭の詳細、と重ねて表示し「戻る」で戻る -->
         <calcite-flow id="resultsFlow">
           <calcite-flow-item id="viewItem" data-i18n-attr="heading:results">

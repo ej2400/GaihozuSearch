@@ -31,7 +31,11 @@ export const domainOptions = (fieldName) =>
 export const worldRegionOptions = () => domainOptions(regionField("world_region_name"));
 export const localRegionOptions = () => domainOptions(regionField("local_region_name"));
 export const scaleGroupOptions = () =>
-  domainOptions("scale_group").map((o) => (o.name === "Unknown" ? { ...o, name: t.unknown } : o));
+  domainOptions("scale_group").map((o) => ({
+    ...o,
+    name: o.name === "Unknown" ? t.unknown : t.scaleGroupNames?.[o.code] ?? o.name,
+    range: o.name, // 元の表記（ボタンの説明に使う）
+  }));
 
 /** 年のドメインから最小・最大年（不明を除く） */
 export const yearBounds = (fieldName) => {
